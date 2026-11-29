@@ -9600,7 +9600,7 @@ body.routine-edit-mode-v205 .v218-task>.routine-maintenance{display:flex!importa
 </style>
 <script>
 (function installV218FinalRoutineSystem(){
- const BUILD='2026-11-26-TWO-MINUTE-FAITH';
+ const BUILD='2026-11-29-WEEKLY-ROUTINE';
  const bridge=window.__EMMELLI_ROUTINE_BRIDGE__;
  if(!bridge)throw new Error('Emmelli routine bridge unavailable');
  const {state,selectedKey,save,render,DAYS,FLEX154_EFFECTIVE,flex164WeekStart,esc,hero,back,getGym,setGym,getHistory,setHistory}=bridge;
@@ -9729,6 +9729,171 @@ body.routine-edit-mode-v205 .v218-task>.routine-maintenance{display:flex!importa
   tasks.forEach(t=>{t.done=Object.prototype.hasOwnProperty.call(status,t.id)?!!status[t.id]:!!t.done;(t.subtasks||[]).forEach(q=>q.done=Object.prototype.hasOwnProperty.call(status,t.id+'|'+q.id)?!!status[t.id+'|'+q.id]:!!q.done);if(t.subtasks?.length)t.done=t.subtasks.every(q=>q.done)});
   return {day,start:0,open:'MORNING ROUTINE',tasks,actualRoutineV14:true,flexibleRoutineV154:true,v218Canonical:true};
  }
+ const weeklyRoutineStart='2026-11-23';
+ const weeklyRoutinePlans={
+  Monday:   {wake:'7:30 AM',leave:'2:05 PM',gym:135,cook:true},
+  Tuesday:  {wake:'2:45 AM',leave:'6:30 AM',gym:50,shift:720},
+  Wednesday:{wake:'8:15 AM',leave:'2:15 PM',gym:135,shift:480,cook:true},
+  Thursday: {wake:'9:50 AM',leave:'2:15 PM',gym:50,shift:480,cook:true},
+  Friday:   {wake:'3:00 AM',leave:'8:20 AM',gym:135,shift:500},
+  Saturday: {wake:'3:45 AM',leave:'6:20 AM',shift:480},
+  Sunday:   {wake:'3:45 AM',leave:'6:20 AM',shift:480}
+ };
+ const own=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
+ function reviseWeeklyRoutine(rd,day,status){
+  const plan=weeklyRoutinePlans[day],morning='MORNING ROUTINE',dayPlan='DAY PLAN';
+  const after='AFTER WORK',errands='MONDAY ERRANDS',reset='SUNDAY RESET',night='NIGHT ROUTINE';
+  const morningCareMinutes=washDays.has(day)?30:20;
+  const original=buildRoutine(day,null).tasks;
+  const defaults=new Map(original.map(task=>[task.id,task]));
+  const saved=new Map(rd.tasks.map(task=>[task.id,task]));
+  const next=[];
+  function put(group,name,duration=0,options={}){
+   const {from=group,oldName=name,items,forceName=false,keepExtra=true}=options;
+   const prior=original.find(task=>task.name===oldName&&task.section===from);
+   const old=prior&&saved.get(prior.id);
+   if(prior&&!old)return null; // Keep date-specific removals.
+   const id=prior?.id||`weekly_${slug(day)}_${slug(group+'-'+name)}`;
+   const customName=old&&!forceName&&old.name!==prior.name;
+   const task={...old,id,name:customName?old.name:name,
+    section:group,duration:customName&&old.duration!==prior.duration?old.duration:duration,
+    done:old?.done||false,customFixed:old?.customFixed||null,
+    subtasks:old?.subtasks?.slice()||[],flexibleRoutineV154:true};
+   if(items){
+    const existing=new Map(task.subtasks.map(item=>[item.name,item]));
+    task.subtasks=items.map(label=>existing.get(label)||makeSubtask(label));
+    // Preserve custom additions when a standard list is replaced, except when
+    // this block was explicitly approved as a single row without subtasks.
+    if(items.length&&prior&&keepExtra){
+     const standard=new Set(prior.subtasks.map(item=>item.id));
+     const used=new Set(task.subtasks.map(item=>item.id));
+     for(const item of old.subtasks||[])if(!standard.has(item.id)&&!used.has(item.id))task.subtasks.push(item);
+    }
+    if(!items.length&&old?.done&&!own(status,id))status[id]=true;
+   }
+   next.push(task);
+   return task;
+  }
+  function makeSubtask(name,done=false){
+   return {id:'weekly_s_'+slug(name),name,done};
+  }
+  function copySubtaskProgress(task,item,done){
+   const key=task.id+'|'+item.id;
+   if(!own(status,key)&&done)status[key]=true;
+  }
+  function walks(group){
+   for(const pet of ['TIAMO','HERCULES']){
+    const name='WALK '+pet;
+    const task=put(group,name,20,{
+     items:['SPANISH LESSON → TRAIN','PREMIER SPRAY + BRUSH + WIPE DOWN'],keepExtra:false
+    });
+    if(!task)continue;
+    const previous=saved.get(task.id);
+    if(!previous)continue;
+    const checked=item=>own(status,task.id+'|'+item.id)?!!status[task.id+'|'+item.id]:!!item.done;
+    const complete=previous.subtasks.length>0&&previous.subtasks.every(checked);
+    const learning=previous.subtasks.filter(item=>['SPANISH LESSON','TRAIN'].includes(item.name));
+    const grooming=previous.subtasks.filter(item=>/PREMIER|BRUSH|WIPE|SLEEKEZ/i.test(item.name));
+    copySubtaskProgress(task,task.subtasks[0],complete||learning.length===2&&learning.every(checked));
+    copySubtaskProgress(task,task.subtasks[1],complete||grooming.length>0&&grooming.every(checked));
+   }
+  }
+  put(morning,`WAKE UP AT • ${plan.wake}`,0,{oldName:`WAKE UP AT • ${wakeTimes[day]}`,forceName:true});
+  if(day==='Monday')put(morning,'UNIFORM DROP-OFF',35);
+  put(morning,'MORNING START',5);
+  put(morning,'MORNING START #2',5);
+  const care=put(morning,'MORNING CARE',morningCareMinutes);
+  if(care&&washDays.has(day)){
+   const cleanser=care.subtasks.findIndex(item=>item.name==='LA ROCHE CLEANSER');
+   if(cleanser>=0){
+    const mask=makeSubtask('RED LIGHT FACE MASK');
+    const clean=makeSubtask('SPRAY WITH ALCOHOL AFTERWARD');
+    const oldMask=original.find(task=>task.name===mask.name);
+    const savedMask=oldMask&&saved.get(oldMask.id);
+    const oldClean=savedMask?.subtasks?.find(item=>item.name===clean.name);
+    copySubtaskProgress(care,mask,savedMask?.done||status[oldMask?.id]);
+    copySubtaskProgress(care,clean,oldClean&&(status[savedMask.id+'|'+oldClean.id]??oldClean.done));
+    care.subtasks.splice(cleanser+1,0,mask,clean);
+   }
+  }
+  put(morning,'LAUNDRY',2);
+  walks(morning);
+  put(morning,'WHERE ARE YOU EMMELLI?',15);
+  put(morning,'MAKE & EAT BREAKFAST',15);
+  put(morning,'FOLD LAUNDRY',8,{from:dayPlan});
+  if(plan.cook)put(morning,'COOK',40,{from:day==='Monday'?errands:dayPlan});
+  if(plan.gym){
+   const gymFrom=day==='Friday'?after:dayPlan;
+   put(morning,'GET READY FOR GYM',5,{from:gymFrom});
+   put(morning,'GYM',plan.gym,{from:gymFrom});
+  }
+  put(morning,day==='Wednesday'?'SHOWER & GET READY FOR WORK':'SHOWER & GET READY',30,{from:dayPlan});
+  if(plan.gym){
+   const house=['QUICK CLEAN SINK','COUNTERS','COUCH','TOILET'];
+   if(day==='Thursday')house.push('SWEEP');
+   put(dayPlan,'HOUSE RESET',15,{items:house});
+  }
+  const pianoFrom=['Friday','Saturday','Sunday'].includes(day)?after:dayPlan;
+  put(dayPlan,'PIANO PRACTICE • 15 MIN',15,{from:pianoFrom});
+  if(day==='Monday'){
+   put(errands,`LEAVE FOR ERRANDS • ${plan.leave}`);
+   put(errands,'GROCERY + UNIFORM PICKUP',90,{oldName:'GROCERY SHOPPING',items:[],forceName:true});
+   put(errands,'PUT AWAY GROCERIES & PORTION MEAT',30);
+  }else{
+   put(dayPlan,`LEAVE FOR WORK • ${plan.leave}`,0,{oldName:'LEAVE FOR WORK',forceName:true});
+   for(const name of ['START OF SHIFT','PERSONAL TIME','BAG RESET'])put('AT WORK',name);
+  }
+  if(day==='Sunday')put(after,'START SUNDAY LOAD',5);
+  walks(after);
+  if(day==='Saturday')put(after,'CLEAN TOP TO BOTTOM',180,{
+   oldName:'HOME RESET • FLOOR CARE #2',forceName:true,items:['KITCHEN','LIVING ROOM','PATIO','LANAI','FLOORS']
+  });
+  if(day==='Sunday'){
+   const legacyPrayer=original.find(task=>task.name==='PRAYER • LAUNDRY');
+   const savedPrayer=legacyPrayer&&saved.get(legacyPrayer.id);
+   const prayer=put(after,'PRAYER',20,{oldName:'PRAYER • LAUNDRY',forceName:true,items:['PRAY OVER HOUSE']});
+   put(reset,'CLEAN TOP TO BOTTOM',180,{
+    oldName:'HOME RESET',forceName:true,items:['BEDROOM','BATHROOM','LAUNDRY ROOM','STAIRS','FLOORS']
+   });
+   put(reset,'SELF-CARE RESET PT #1',30);
+   const dryer=put(reset,'PUT SUNDAY LOAD IN DRYER',5);
+   const oldDryer=savedPrayer?.subtasks.find(item=>item.name==='PUT SUNDAY LOAD IN DRYER');
+   if(prayer&&oldDryer&&(status[prayer.id+'|'+oldDryer.id]??oldDryer.done)&&!own(status,dryer.id))status[dryer.id]=true;
+   put(reset,'SELF-CARE RESET PT #2',40);
+   put(reset,'SELF-CARE RESET PT #3',40);
+   put(reset,'FINAL TOUCHES',8,{
+    oldName:'FINISH SUNDAY LAUNDRY',forceName:true,
+    items:['FOLD','SWAP HAND TOWELS','REPLACE PAPER TOWELS','REFILL ALCOHOL']
+   });
+  }
+  put(night,'NIGHT RESET',15);
+  put(night,'NIGHT CARE',35);
+  put(night,'STRETCH • 10 MIN',10);
+  put(night,'FINAL',20);
+  put(night,'GO TO SLEEP');
+  // Carry forward the status of equivalent checklist items whose labels changed.
+  const aliases={
+   KITCHEN:'CLEAN KITCHEN FROM TOP TO BOTTOM',
+   'LIVING ROOM':'CLEAN LIVING ROOM FROM TOP TO BOTTOM',
+   PATIO:'CLEAN PATIO FROM TOP TO BOTTOM',LANAI:'CLEAN LANAI FROM TOP TO BOTTOM',
+   FLOORS:day==='Saturday'?'COMPLETE FLOOR CARE THROUGHOUT ROOM BLOCKS':null,
+   BEDROOM:'CLEAN BEDROOM FROM TOP TO BOTTOM',BATHROOM:'CLEAN BATHROOM FROM TOP TO BOTTOM',
+   'LAUNDRY ROOM':'CLEAN LAUNDRY ROOM FROM TOP TO BOTTOM',STAIRS:'CLEAN STAIRS FROM TOP TO BOTTOM',
+   'SWAP HAND TOWELS':'SWITCH OUT HAND TOWELS FOR BATHROOM AND KITCHEN',
+   'REFILL ALCOHOL':'REFILL ALCOHOL FOR PHONE DISINFECTING'
+  };
+  for(const task of next){
+   const previous=saved.get(task.id);
+   for(const item of task.subtasks){
+    const old=aliases[item.name]&&previous?.subtasks.find(sub=>sub.name===aliases[item.name]);
+    if(old)copySubtaskProgress(task,item,status[task.id+'|'+old.id]??old.done);
+   }
+  }
+  for(const task of rd.tasks)if(!defaults.has(task.id))next.push(task);
+  rd.tasks=next;
+  rd.weeklyRoutineRevision=1;
+  return rd;
+ }
  const rday=function(day){
   const key=selectedKey(),prior=priorRdayV218(day);if(key<FLEX154_EFFECTIVE)return prior;
   state.routineDates=state.routineDates||{};
@@ -9755,19 +9920,32 @@ body.routine-edit-mode-v205 .v218-task>.routine-maintenance{display:flex!importa
   }
 
   const status=state.routineStatus[key]||(state.routineStatus[key]={});
+  if(key>=weeklyRoutineStart&&rd.weeklyRoutineRevision!==1)reviseWeeklyRoutine(rd,day,status);
   for(const task of rd.tasks){for(const sub of task.subtasks||[])if(Object.prototype.hasOwnProperty.call(status,task.id+'|'+sub.id))sub.done=!!status[task.id+'|'+sub.id];task.done=task.subtasks?.length?task.subtasks.every(s=>s.done):Object.prototype.hasOwnProperty.call(status,task.id)?!!status[task.id]:!!task.done;}
   state.routineDates[key]=rd;return rd;
  };
  bridge.setRday(rday);
- function taskMarkup(day,t,i){
+ function formatRoutineDuration(minutes){
+  const hours=Math.floor(minutes/60),remainder=minutes%60;
+  return [hours?`${hours} HR`:'',remainder?`${remainder} MIN`:''].filter(Boolean).join(' ');
+ }
+ function taskMarkup(day,t,i,showDuration){
+  const duration=showDuration&&t.duration>0&&!/•\s*\d+\s*(?:MIN|HR)\b/i.test(t.name)
+   ?' • '+formatRoutineDuration(t.duration):'';
+  const title=esc(t.name+duration);
   const edit=`<div class="routine-maintenance"><button class="tinybtn" data-rtask-edit="${day}|${i}">Edit</button><button class="tinybtn" data-rtask-del="${day}|${i}">Remove</button></div>`;
-  if(!(t.subtasks||[]).length)return `<article class="v218-task"><label class="v218-task-simple"><input type="checkbox" data-rtask-check="${day}|${i}" ${t.done?'checked':''}><span>${esc(t.name)}</span></label>${edit}</article>`;
+  if(!(t.subtasks||[]).length)return `<article class="v218-task"><label class="v218-task-simple"><input type="checkbox" data-rtask-check="${day}|${i}" ${t.done?'checked':''}><span>${title}</span></label>${edit}</article>`;
   const subs=t.subtasks.map((q,j)=>`<div class="v218-subrow"><input type="checkbox" data-rsub-check="${day}|${i}|${j}" ${q.done?'checked':''}><span>${esc(q.name)}</span><span><button class="tinybtn icon-action" data-rsub-edit="${day}|${i}|${j}">Edit</button><button class="tinybtn icon-action" data-rsub-del="${day}|${i}|${j}" aria-label="Remove ${esc(q.name)}">×</button></span></div>`).join('');
-  return `<article class="v218-task"><details class="v218-task-drop" data-v218-task-id="${esc(t.id)}"><summary><input type="checkbox" data-rtask-check="${day}|${i}" ${t.done?'checked':''}><span>${esc(t.name)}</span></summary><div class="v218-subtasks">${subs}<button class="tinybtn" data-rsub-add="${day}|${i}">+ Add Item</button></div></details>${edit}</article>`;
+  return `<article class="v218-task"><details class="v218-task-drop" data-v218-task-id="${esc(t.id)}"><summary><input type="checkbox" data-rtask-check="${day}|${i}" ${t.done?'checked':''}><span>${title}</span></summary><div class="v218-subtasks">${subs}<button class="tinybtn" data-rsub-add="${day}|${i}">+ Add Item</button></div></details>${edit}</article>`;
  }
  const routineV218=function(){
   const day=DAYS[state.day],rd=rday(day),groups=sectionOrder.map(section=>({section,rows:(rd.tasks||[]).map((t,i)=>({t,i})).filter(x=>x.t.section===section)})).filter(g=>g.rows.length);
-  const html=groups.map(g=>`<details class="v218-routine-group" data-v218-section="${esc(g.section)}" open><summary>${esc(g.section)}</summary><div class="v218-routine-items">${g.rows.map(x=>taskMarkup(day,x.t,x.i)).join('')}</div></details>`).join('');
+  const showDuration=rd.weeklyRoutineRevision===1;
+  const html=groups.map(g=>{
+   const shift=g.section==='AT WORK'&&showDuration?weeklyRoutinePlans[day].shift:0;
+   const title=g.section+(shift?' • '+formatRoutineDuration(shift):'');
+   return `<details class="v218-routine-group" data-v218-section="${esc(g.section)}" open><summary>${esc(title)}</summary><div class="v218-routine-items">${g.rows.map(x=>taskMarkup(day,x.t,x.i,showDuration)).join('')}</div></details>`;
+  }).join('');
   return hero('Routine',`${day.toUpperCase()} • DAILY CHECKLIST`)+back('Today')+`<section class="card soft v218-routine-intro"><h2>${esc(day.toUpperCase())} • TODAY’S ROUTINE</h2><p class="muted">Check off each block as you finish it. Open a block only when it has items underneath.</p></section><div class="v218-routine-groups">${html}</div>`;
  };
  bridge.setRoutine(routineV218);
