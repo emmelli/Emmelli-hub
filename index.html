@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>Emmelli Hub</title>
-<meta name="emmelli-current-build" content="2026-12-08-V236-PRAYER-CONVICTION">
+<meta name="emmelli-current-build" content="2026-12-12-V246-FINAL-DESIGN-SYSTEM">
 <!-- EMMELLI BUILD: V217 • SPACED RECEIPT ITEMS + COMPACT SYNC + 3-SET AB CRUNCH • OCTOBER 26, 2026 -->
 <style>
 
@@ -6567,7 +6567,7 @@ function unplannedPanel(){
  const rows=unplannedActive(),current=flex164WeekStart(localDateKey()),totals=new Map();for(const row of rows){const week=flex164WeekStart(row.date);totals.set(week,(totals.get(week)||0)+row.amountCents)}
  const selected=unplannedWeekView||current,weeks=[...new Set([current,selected,...totals.keys()])].sort().reverse(),editing=rows.find(x=>x.id===unplannedEditing),removed=unplannedRecords().filter(x=>x?.deletedAt).sort((a,b)=>String(b.deletedAt).localeCompare(String(a.deletedAt)))[0];
  const listed=rows.filter(x=>flex164WeekStart(x.date)===selected).sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt).localeCompare(String(a.createdAt)));
- return `<section class="card unplanned-card"><div class="unplanned-heading"><h2>UNPLANNED PURCHASES</h2><div class="unplanned-total"><small>THIS WEEK</small><b>${money((totals.get(current)||0)/100)}</b><span>${esc(unplannedWeekLabel(current))}</span></div></div><form id="unplannedPurchaseForm" class="unplanned-form"><label class="unplanned-item">PURCHASE<input name="item" id="unplannedItem" aria-label="Unplanned purchase" maxlength="200" required placeholder="WHAT DID YOU BUY?" value="${esc(editing?.item||'')}"></label><label>AMOUNT ($)<input name="amount" id="unplannedAmount" aria-label="Unplanned amount" type="number" min=".01" max="9999999.99" step=".01" inputmode="decimal" required placeholder="0.00" value="${editing?(editing.amountCents/100).toFixed(2):''}"></label><label>DATE<input name="date" id="unplannedDate" aria-label="Purchase date" type="date" required value="${esc(editing?.date||localDateKey())}"></label><div class="unplanned-form-actions"><button class="btn primary" type="submit">${editing?'SAVE CHANGES':'ADD PURCHASE'}</button>${editing?'<button class="btn" type="button" data-unplanned-cancel>CANCEL</button>':''}</div><p class="unplanned-error" id="unplannedError" role="alert"></p></form><div class="unplanned-week-heading"><label for="unplannedWeek">VIEW WEEK</label><select id="unplannedWeek" data-unplanned-week>${weeks.map(w=>`<option value="${esc(w)}" ${w===selected?'selected':''}>${esc(unplannedWeekLabel(w))} • ${money((totals.get(w)||0)/100)}</option>`).join('')}</select></div><div class="unplanned-selected-total"><b>WEEK TOTAL</b><strong>${money((totals.get(selected)||0)/100)}</strong></div><div class="unplanned-list">${listed.map(row=>`<article class="unplanned-row"><div><b>${esc(row.item)}</b><small>${esc(new Date(row.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</small></div><strong>${money(row.amountCents/100)}</strong><div class="unplanned-row-actions"><button class="tinybtn" type="button" data-unplanned-edit="${esc(row.id)}">EDIT</button><button class="tinybtn" type="button" data-unplanned-remove="${esc(row.id)}">REMOVE</button></div></article>`).join('')||'<p class="muted">NO UNPLANNED PURCHASES LOGGED FOR THIS WEEK.</p>'}</div>${removed?`<button class="btn unplanned-undo" type="button" data-unplanned-undo="${esc(removed.id)}">UNDO LAST REMOVAL</button>`:''}</section>`;
+ return `<section class="card unplanned-card"><div class="unplanned-heading"><h2>UNPLANNED PURCHASES</h2><div class="unplanned-total"><small>THIS WEEK</small><b>${money((totals.get(current)||0)/100)}</b></div></div><form id="unplannedPurchaseForm" class="unplanned-form"><label class="unplanned-item">PURCHASE<input name="item" id="unplannedItem" aria-label="Unplanned purchase" maxlength="200" required placeholder="WHAT DID YOU BUY?" value="${esc(editing?.item||'')}"></label><label>AMOUNT ($)<input name="amount" id="unplannedAmount" aria-label="Unplanned amount" type="number" min=".01" max="9999999.99" step=".01" inputmode="decimal" required placeholder="0.00" value="${editing?(editing.amountCents/100).toFixed(2):''}"></label><label>DATE<input name="date" id="unplannedDate" aria-label="Purchase date" type="date" required value="${esc(editing?.date||localDateKey())}"></label><div class="unplanned-form-actions"><button class="btn primary" type="submit">${editing?'SAVE CHANGES':'ADD PURCHASE'}</button>${editing?'<button class="btn" type="button" data-unplanned-cancel>CANCEL</button>':''}</div><p class="unplanned-error" id="unplannedError" role="alert"></p></form><div class="unplanned-week-heading"><label for="unplannedWeek">VIEW WEEK</label><select id="unplannedWeek" data-unplanned-week>${weeks.map(w=>`<option value="${esc(w)}" ${w===selected?'selected':''}>${esc(unplannedWeekLabel(w))} • ${money((totals.get(w)||0)/100)}</option>`).join('')}</select></div><div class="unplanned-selected-total"><b>WEEK TOTAL</b><strong>${money((totals.get(selected)||0)/100)}</strong></div><div class="unplanned-list">${listed.map(row=>`<article class="unplanned-row"><div><b>${esc(row.item)}</b><small>${esc(new Date(row.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</small></div><strong>${money(row.amountCents/100)}</strong><div class="unplanned-row-actions"><button class="tinybtn" type="button" data-unplanned-edit="${esc(row.id)}">EDIT</button><button class="tinybtn" type="button" data-unplanned-remove="${esc(row.id)}">REMOVE</button></div></article>`).join('')||'<p class="muted">NO UNPLANNED PURCHASES LOGGED FOR THIS WEEK.</p>'}</div>${removed?`<button class="btn unplanned-undo" type="button" data-unplanned-undo="${esc(removed.id)}">UNDO LAST REMOVAL</button>`:''}</section>`;
 }
 document.addEventListener('submit',event=>{
  if(event.target.id!=='unplannedPurchaseForm')return;event.preventDefault();event.stopImmediatePropagation();
@@ -8336,7 +8336,7 @@ gym=function(){
   else if(source?.status==='moved')html=hero('GYM',d)+`<section class="card gym-day-status"><span class="pill">MOVED</span><h2>${esc((plan?.title||'GYM DAY').toUpperCase())}</h2><p>MOVED TO ${esc(dateLabelV94(source.targetDate).toUpperCase())}.</p><div class="app-actions"><button class="btn primary" data-gym-change-move="${k}">CHANGE MOVED DAY</button><button class="btn" data-gym-restore="${k}">RESTORE ORIGINAL DAY</button></div></section>`;
   else if(plan)html=gymBaseV133(d,k,plan);
   else if(activity==='RUN')html=runScreenV133();
-  else html=hero('GYM',d)+`<section class="card"><h2>REST / RECOVERY DAY</h2><p class="muted">NO WORKOUT IS SCHEDULED TODAY.</p><button class="tile" data-sub="run"><b>LOG OPTIONAL RUN / WALK + ABS</b><span>ONLY IF YOU DO ONE TODAY</span></button></section><button class="tile" data-sub="body"><b>BODY PROGRESS</b><span>WEIGHT • MEASUREMENTS • COPY HISTORY</span></button>`;
+  else html=hero('GYM',d)+`<section class="card"><h2>REST / RECOVERY DAY</h2><p class="muted">NO WORKOUT IS SCHEDULED TODAY.</p><button class="tile" data-sub="run"><b>LOG OPTIONAL RUN / WALK + ABS</b></button></section><button class="tile" data-sub="body"><b>BODY PROGRESS</b><span>WEIGHT • MEASUREMENTS • COPY HISTORY</span></button>`;
   if(moved.length)html+=`<section class="moved-workouts-wrap"><div class="moved-divider"><span>ADDED TO THIS DAY</span></div>${moved.map(movedWorkoutMarkupV94).join('')}</section>`;
   if(plan&&(!source||source.status==='scheduled'||!source.status))html+=`<section class="card gym-day-actions"><h2>CHANGE THIS GYM DAY</h2><div class="gym-day-action-grid"><button class="btn" data-gym-skip="${k}">SKIP</button><button class="btn primary" data-gym-move="${k}">MOVE GYM DAY</button></div></section>`;
   if((source?.status==='skipped'||source?.status==='moved')&&!html.includes('BODY PROGRESS'))html+=`<button class="tile" data-sub="body"><b>BODY PROGRESS</b><span>WEIGHT • MEASUREMENTS • COPY HISTORY</span></button>`;
@@ -8987,21 +8987,19 @@ I am protected because God is with me wherever I go. I am blessed and favored. I
 This is the day the Lord has made. I will rejoice and be glad in it!`;
 const DAILY_PRAYER_V223=`Our Father who art in Heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on Earth as it is in Heaven. Give us this day our daily bread. Forgive us our trespasses as we forgive those who trespass against us. Lead us not into temptation but deliver us from evil. For Thine is the kingdom and the power and the glory forever. Amen.
 
-Father, in Jesus’ name, thank You for salvation, mercy, faithful love, and another day.
+Father, I come in Jesus’ name. Thank You for salvation and mercy. Thank You for faithful love and another day. I surrender my heart and future. Reveal what I still withhold. Forgive my sins and expose my blind spots. Give me humility to see my hypocrisy and shortcomings. Keep me from judging others while ignoring my own heart. Holy Spirit, convict me when I do not reflect Christ. Help me receive correction and repent. Teach me to obey and extend grace.
 
-I surrender my heart and future. Forgive my sins and reveal what I overlook. Give me humility to see my hypocrisy and shortcomings. Keep me from judging others while ignoring my own heart. Holy Spirit, lovingly convict me of anything I am doing that does not reflect Christ. Open my eyes to see it, quiet my heart to hear You, and help me receive Your correction. Make me willing to turn from what is wrong, live by Christ’s standard, and obey You with humility.
+Keep me sober-minded and self-controlled. Guard me from substances and emotional impulses. Help me pause and recognize truth. Guide my responses. Help me care for my mind and soul. Teach me to honor You with my body. Defeat procrastination and keep me talking with You when I am busy.
 
-Lately I have felt distant from You. Draw me back. Do not let my light grow dim. Rekindle my hunger for Your presence and keep me on fire for You through the Holy Spirit. Restore my desire to pray, worship, read Your Word, and obey.
+Draw me back when I feel distant. Keep my light from growing dim. Keep me on fire through the Holy Spirit. Renew my hunger for Your presence and Word. Restore my desire to pray and worship. Teach me to obey. Teach me to sing with skill and confidence so my voice worships You and blesses others.
 
-Make me disciplined, patient, wise, and courageous. Guide my education, career, finances, and health. Open the right doors and close the wrong ones.
+Make me disciplined and patient. Give me wisdom, understanding and discernment. Let Your peace that surpasses all understanding guard my heart and mind. Guide every decision. Give me strength and courage to obey. Guide my education and career. Direct my finances and health. Reveal the right business and how to begin. Close wrong doors and clarify the next step. Help me build with integrity so my work serves others and honors You.
 
-Cover my home, loved ones, and animals. Protect and provide for us. Guard us from temptation, heal the sick, and draw us closer to You.
+Cover my home and loved ones. Watch over my animals. Protect and provide for us. Guard us from temptation. Heal the sick and draw us closer. Give my mom strength and peace through cervical cancer. Guide her January hysterectomy. Remove the cancer and carry her safely through recovery.
 
-I lift my mom to You as she faces cervical cancer. Give her strength and peace. Guide her doctors through her January hysterectomy, remove the cancer completely, and carry her safely through recovery.
+Draw my mom, brother and coworkers to Christ. Soften their hearts and help them surrender. If they need a supernatural experience, make Your presence undeniable. Lead them to repentance and lasting faith.
 
-Guide my relationships and future marriage. Prepare me to be a faithful wife and lead me toward a family that honors You. Help me love others, serve those in need, and seek Your kingdom first.
-
-Not my will but Yours be done. In the mighty and precious name of Jesus Christ, Amen.`;
+Guide my relationships and future marriage. Prepare me to be a faithful wife in a God-honoring family. Help me love and serve others. Teach me to seek Your kingdom first. Not my will but Yours be done. In the mighty and precious name of Jesus Christ. Amen.`;
 function affirmationTextV222(record){const saved=String(record?.affirmations||'').trim();return saved||DAILY_AFFIRMATIONS_IN_CHRIST_V222}
 function affirmationRecordV221(date=selectedKey()){
  const bible=state.bible[date]||(state.bible[date]={entries:[],done:[],psalms:{}});
@@ -9600,7 +9598,7 @@ body.routine-edit-mode-v205 .v218-task>.routine-maintenance{display:flex!importa
 </style>
 <script>
 (function installV218FinalRoutineSystem(){
- const BUILD='2026-12-08-V236-PRAYER-CONVICTION';
+ const BUILD='2026-12-12-V246-FINAL-DESIGN-SYSTEM';
  const bridge=window.__EMMELLI_ROUTINE_BRIDGE__;
  if(!bridge)throw new Error('Emmelli routine bridge unavailable');
  const {state,selectedKey,save,render,DAYS,FLEX154_EFFECTIVE,flex164WeekStart,esc,hero,back,getGym,setGym,getHistory,setHistory}=bridge;
@@ -10094,6 +10092,60 @@ body.routine-edit-mode-v205 .v218-task>.routine-maintenance{display:flex!importa
  #app .v225-gym-actions>button{padding:11px 7px!important;font-size:11px!important}
  #app .v225-gym-actions>button>b{font-size:11px!important}
 }
+</style>
+<style id="v244-faith-reading-polish">
+/* Keep long Faith readings comfortable on wide screens without changing the approved card design. */
+#app .faith-reading-body-v223 p,
+#app .faith-reading-body-v223 .faith-reading-check-v223{
+ max-width:76ch;
+ margin-left:auto;
+ margin-right:auto;
+}
+#app .faith-reading-body-v223 p{line-height:1.68}
+@media(max-width:600px){#app .faith-reading-body-v223 p{line-height:1.62}}
+</style>
+<style id="v246-final-design-system">
+/* Final unified polish: preserve Emmelli's approved palette while making every
+   primary control deliberate, readable, touch-friendly, and visually matched. */
+:root{--hub-focus:#c96f91;--hub-shadow:0 8px 24px rgba(112,70,84,.08)}
+#app .card{border-color:#ead6de;box-shadow:var(--hub-shadow)}
+#app button,#app input,#app select,#app textarea{font-family:inherit}
+#app button,#app summary,#app input[type="checkbox"]{-webkit-tap-highlight-color:transparent}
+#app button:focus-visible,#app summary:focus-visible,#app a:focus-visible,#app input:focus-visible,#app select:focus-visible,#app textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--hub-focus) 55%,white)!important;outline-offset:3px!important}
+body>nav.nav button,.navin button{font-size:11px!important;line-height:1.1!important;letter-spacing:.025em!important}
+
+/* The weekly and goal add controls use one centered symbol and one clear hit area. */
+#app .v218-weekly-add{grid-template-columns:minmax(0,1fr) 48px!important;gap:9px!important}
+#app .v218-weekly-add button[data-v218-add-weekly]{width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;border-radius:14px!important}
+#app .goal-add-actions button[data-add-goal]{min-height:48px!important}
+
+/* The two Gym actions are identical cards with icons on the same center line. */
+#app .v225-gym-actions>button{min-height:100px!important;border-color:#e5c7d2!important;box-shadow:var(--hub-shadow)!important}
+#app .v225-gym-actions>button>b{font-size:12px!important;line-height:1.3!important}
+
+/* Keep the two Wish List entry tools side by side without Safari zoom or date overflow. */
+#app .wish-entry-grid label{font-size:11px!important;line-height:1.25!important;letter-spacing:.035em!important}
+#app .wish-entry-grid input,#app .wish-entry-grid select{height:44px!important;min-height:44px!important;padding:8px 9px!important;font-size:16px!important;line-height:1.2!important}
+#app .wish-entry-grid input[type="date"]{font-size:16px!important;text-align:center!important}
+#app .wish-entry-grid .btn{min-height:44px!important;padding:9px 7px!important;font-size:12px!important;line-height:1.2!important}
+#app .wish-entry-grid .unplanned-selected-total{font-size:12px!important}
+#app .wish-entry-grid .muted{font-size:12px!important;line-height:1.45!important}
+#app .wish-entry-grid .unplanned-row small{font-size:11px!important}
+
+/* Supporting text that communicates state stays readable; decorative filler is gone. */
+#app .home-fed-grid .tiamo-fed-period,#app .home-health-grid .tiamo-fed-period{font-size:12px!important}
+#app .workout-progress-summary small,#app .workout-section-drop>summary small{display:none!important}
+#app .history-option small{display:none!important}
+
+@media(max-width:380px){
+ body>nav.nav button,.navin button{font-size:10px!important}
+ #app .wish-entry-grid{gap:7px!important}
+ #app .wish-entry-grid>.card{padding:11px 9px!important}
+ #app .wish-entry-grid input,#app .wish-entry-grid select,#app .wish-entry-grid input[type="date"]{font-size:16px!important;padding:7px 6px!important}
+ #app .wish-entry-grid .btn{font-size:11px!important}
+ #app .home-fed-grid .tiamo-fed-period,#app .home-health-grid .tiamo-fed-period{font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </body>
 </html>
