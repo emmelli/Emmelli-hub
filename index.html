@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>Emmelli Hub</title>
-<meta name="emmelli-current-build" content="2026-12-12-V246-FINAL-DESIGN-SYSTEM">
+<meta name="emmelli-current-build" content="2026-12-15-V248-STAIRMASTER-LEG-CURL-POLISH">
 <!-- EMMELLI BUILD: V217 • SPACED RECEIPT ITEMS + COMPACT SYNC + 3-SET AB CRUNCH • OCTOBER 26, 2026 -->
 <style>
 
@@ -4329,7 +4329,7 @@ GYM_PLAN.Friday.steps=[
 {name:"PLATE-LOADED HACK SQUAT",rest:"2 MINUTES 30 SECONDS",inc:5,loadType:"plate-loaded-per-side",mode:"third",retired:true,sets:[["45",12],["45",10],["45",8]]},
 {name:"DUMBBELL-PAIR RDLS",rest:"2 MINUTES 30 SECONDS",inc:5,loadType:"dumbbell-pair",mode:"third",sets:[["20",12],["25",10],["30",8]]},
 {name:"LEG PRESS MACHINE",rest:"2 MINUTES 30 SECONDS",inc:20,loadType:"plate-loaded-total",mode:"third",sets:[["45",12],["45 + 15",10],["45 + 25",8]]},
-{name:"LYING LEG-CURL MACHINE",rest:"2 MINUTES",inc:10,loadType:"selectorized",mode:"auto",sets:[["20",6],["20",6]]},
+{name:"LYING LEG-CURL MACHINE",rest:"2 MINUTES",inc:10,loadType:"selectorized",mode:"auto",sets:[["20",6],["20",6],["20",6]]},
 {name:"SEATED ABDUCTOR MACHINE",rest:"1 MINUTE 30 SECONDS",inc:10,loadType:"selectorized",mode:"third",sets:[["130",12],["140",10]]},
 {name:"CALF RAISES",rest:"1 MINUTE 30 SECONDS",inc:15,loadType:"selectorized",mode:"third",sets:[["145",12],["160",10],["175",8]]},
 {name:"AB CRUNCH MACHINE",rest:"1 MINUTE 30 SECONDS",inc:10,loadType:"selectorized",mode:"third",sets:[["70",12],["80",10],["90",8]]}
@@ -9120,6 +9120,19 @@ window.__EMMELLI_ROUTINE_BRIDGE__={
  setCapture:fn=>{captureRoutineOpenDetails=fn},setRestore:fn=>{restoreRoutineOpenDetails=fn},
  state,selectedKey,save,render,DAYS,FLEX154_EFFECTIVE,flex164WeekStart,esc,hero,back
 };
+/* Narrow bridge used by the final Gym/Today presentation layer. It shares the
+   same canonical state and functions; no data is copied into a second app. */
+window.__EMMELLI_GYM_BRIDGE__={
+ state,selectedKey,save,render,DAYS,esc,hero,dateLabelV94,measure,dailyHomeToggle,
+ activeGymEntriesV230,gymItemMoveV141,gymSetsForSession,gymScheduleV94,gymMovesOnV94,movedWorkoutMarkupV94,bodyV133,
+ getPlan:()=>GYM_PLAN,
+ setStrengthPanel:fn=>{strengthPanelV45=fn},
+ setGym:fn=>{gym=fn},
+ setHomeWeighIn:fn=>{homeWeighIn=fn},
+ getHasGym:()=>hasGym,setHasGym:fn=>{hasGym=fn},
+ getGymReceipt:()=>gymReceiptTextV94,setGymReceipt:fn=>{gymReceiptTextV94=fn},
+ getHistoryDayLines:()=>historyDayLinesV94,setHistoryDayLines:fn=>{historyDayLinesV94=fn}
+};
 document.body.dataset.build='2026-10-24-V211-IOS-SAFE-BOOT';
 const v193Meta=document.querySelector('meta[name="emmelli-current-build"]');if(v193Meta)v193Meta.content='2026-10-24-V211-IOS-SAFE-BOOT';
 /* Private read-only iCloud agenda. Calendar data and Apple credentials are never put in Hub state or localStorage. */
@@ -9598,7 +9611,7 @@ body.routine-edit-mode-v205 .v218-task>.routine-maintenance{display:flex!importa
 </style>
 <script>
 (function installV218FinalRoutineSystem(){
- const BUILD='2026-12-12-V246-FINAL-DESIGN-SYSTEM';
+ const BUILD='2026-12-15-V248-STAIRMASTER-LEG-CURL-POLISH';
  const bridge=window.__EMMELLI_ROUTINE_BRIDGE__;
  if(!bridge)throw new Error('Emmelli routine bridge unavailable');
  const {state,selectedKey,save,render,DAYS,FLEX154_EFFECTIVE,flex164WeekStart,esc,hero,back,getGym,setGym,getHistory,setHistory}=bridge;
@@ -10147,5 +10160,170 @@ body>nav.nav button,.navin button{font-size:11px!important;line-height:1.1!impor
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
+<style id="v247-autosave-gym-steps">
+/* V247 — one deliberate workout flow, automatic receipts, and a compact
+   weight/steps check-in. The approved colors and typography remain unchanged. */
+#app .gym-v247-progress{padding:0!important;overflow:hidden}
+#app .gym-v247-progress>.workout-progress-summary{min-height:70px}
+#app .gym-v247-progress .workout-progress-content{display:grid;gap:10px;padding:0 14px 14px}
+#app .gym-v247-section{margin:0!important;border:1px solid #ead5dd;border-radius:17px;background:#fffafc;overflow:hidden}
+#app .gym-v247-section>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:13px 15px;list-style:none;cursor:pointer;font-size:14px;font-weight:950;letter-spacing:.035em}
+#app .gym-v247-section>summary::-webkit-details-marker{display:none}
+#app .gym-v247-section>summary:after{content:'+';display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border:1px solid #e7cbd5;border-radius:50%;background:#fff;color:var(--pink);font-size:20px;line-height:1}
+#app .gym-v247-section[open]>summary:after{content:'−'}
+#app .gym-v247-section-body{padding:0 12px 12px;border-top:1px solid #efdee4}
+#app .gym-v247-section-body>.card{margin:10px 0 0;padding:13px;box-shadow:none}
+#app .gym-v247-simple{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 2px}
+#app .gym-v247-simple-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:0}
+#app .gym-v247-simple-fields.one{grid-template-columns:minmax(0,1fr)}
+#app .gym-v247-simple label{margin:0;font-size:11px;font-weight:900;letter-spacing:.04em}
+#app .gym-v247-simple input[type=number]{width:100%;min-width:0;height:46px;margin:6px 0 0;text-align:center}
+#app .gym-v247-simple input[type=checkbox]{width:28px!important;height:28px!important;margin:0!important}
+#app .gym-v247-fixed{display:grid;place-items:center;min-height:46px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:14px;font-weight:900}
+#app .gym-v247-strength{padding:2px 0}
+#app .gym-v247-strength>.card{border:0!important;background:transparent!important;padding:0!important;box-shadow:none!important}
+#app .gym-v247-strength .exercise-card{margin:10px 0;padding:13px}
+#app .gym-v247-strength .exercise-title{margin-bottom:8px}
+#app .gym-v247-strength .exercise-title .muted{font-size:11px}
+#app .gym-v247-strength .price-est,#app .gym-v247-strength .exercise-actions{display:none!important}
+#app [data-gym-exercise-ready],#app [data-ab-ready],#app [data-moved-gym-ready],#app [data-item-move-ready],#app [data-item-move-abs-ready],#app [data-save-moved-gym]{display:none!important}
+#app .gym-v247-body-link{display:grid!important;place-items:center!important;width:100%;min-height:70px;margin:10px 0;text-align:center}
+#app .gym-v247-body-link span{display:none!important}
+#app .home-checkin-v247 h2{text-align:center;margin-bottom:13px;font-size:17px}
+#app .home-checkin-grid-v247{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#app .home-checkin-item-v247{display:grid;align-content:center;min-width:0;min-height:94px;padding:12px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#fff,#fff7fa);text-align:center}
+#app .home-checkin-item-v247>label,#app .home-checkin-item-v247>.home-steps-label{margin:0 0 8px;font-size:11px;font-weight:950;letter-spacing:.045em}
+#app .home-checkin-item-v247 input[type=number]{width:100%;min-width:0;height:46px;margin:0;text-align:center;font-size:17px}
+#app .home-checkin-item-v247 .home-weight-save-v247{width:100%;min-height:38px;margin-top:8px;padding:7px 10px;border-radius:11px;font-size:11px}
+#app .home-checkin-item-v247 .tiamo-fed-row{display:grid!important;justify-items:center!important;gap:8px!important;padding:0!important}
+#app .home-checkin-item-v247 .tiamo-fed-period{display:none!important}
+#app .home-checkin-item-v247 .tiamo-fed-switch{margin:0 auto}
+@media(max-width:420px){
+ #app .gym-v247-section-body{padding:0 9px 9px}
+ #app .gym-v247-simple{gap:9px}
+ #app .gym-v247-simple-fields{gap:7px}
+ #app .home-checkin-grid-v247{gap:7px}
+ #app .home-checkin-item-v247{padding:11px 8px}
+}
+</style>
+<script>
+(function installV247AutosaveGymAndSteps(){
+ 'use strict';
+ const BUILD='2026-12-15-V248-STAIRMASTER-LEG-CURL-POLISH';
+ const bridge=window.__EMMELLI_GYM_BRIDGE__;
+ if(!bridge)throw new Error('Emmelli Gym bridge unavailable');
+ const {state,selectedKey,save,render,DAYS,esc,hero,dateLabelV94,measure,dailyHomeToggle,activeGymEntriesV230,gymItemMoveV141,gymSetsForSession,gymScheduleV94,gymMovesOnV94,movedWorkoutMarkupV94,bodyV133,getPlan,setStrengthPanel,setGym,setHomeWeighIn,getHasGym,setHasGym,getGymReceipt,setGymReceipt,getHistoryDayLines,setHistoryDayLines}=bridge;
+ const GYM_PLAN=getPlan();
+ const meta=document.querySelector('meta[name="emmelli-current-build"]');if(meta)meta.content=BUILD;
+ document.body.dataset.build=BUILD;
+
+ /* Wednesday is also a strength day and must end with the same active
+    Ab Crunch Machine used on the other strength days. Old logs stay intact. */
+ const wednesdayCrunch=GYM_PLAN.Wednesday?.steps?.find(x=>x.name==='AB CRUNCH MACHINE');
+ if(wednesdayCrunch)delete wednesdayCrunch.retired;
+
+ state.gymFlowV247=state.gymFlowV247&&typeof state.gymFlowV247==='object'&&!Array.isArray(state.gymFlowV247)?state.gymFlowV247:{};
+ function derivedGymFlowV247(k){
+  const old=state.gymFlowV247[k];if(old)return old;
+  const cardio=state.treadmill?.[k]||state.run?.[k]||{};
+  return {stretch:false,stair:{speed:'',done:false},walk:{incline:cardio.incline??'',speed:cardio.speed??'',done:!!cardio.done},abs:{sets:'',done:false}};
+ }
+ function editableGymFlowV247(k){
+  if(!state.gymFlowV247[k])state.gymFlowV247[k]=structuredClone(derivedGymFlowV247(k));
+  const x=state.gymFlowV247[k];x.stair=x.stair||{speed:'',done:false};x.walk=x.walk||{incline:'',speed:'',done:false};x.abs=x.abs||{sets:'',done:false};return x;
+ }
+ function autosaveGymV247(k){
+  const x=editableGymFlowV247(k),stamp=new Date().toISOString();
+  state.treadmill=state.treadmill||{};state.treadmill[k]={...(state.treadmill[k]||{}),incline:x.walk.incline??'',speed:x.walk.speed??'',duration:30,done:!!x.walk.done};
+  state.run=state.run||{};state.run[k]={...(state.run[k]||{}),incline:x.walk.incline??'',speed:x.walk.speed??'',duration:30,done:!!x.walk.done};
+  state.gymSaved=state.gymSaved||{};state.gymSaved[k]=stamp;
+  state.gymSavedDetails=state.gymSavedDetails||{};state.gymSavedDetails[k]={...(state.gymSavedDetails[k]||{}),savedAt:stamp,autoSaved:true,warmup:{stretch:!!x.stretch,stairmaster:{minutes:5,speed:x.stair.speed??'',done:!!x.stair.done}},treadmill:{incline:x.walk.incline??'',speed:x.walk.speed??'',duration:30,done:!!x.walk.done},simpleAbs:{sets:x.abs.sets===''?'':Math.max(0,Number(x.abs.sets)||0),goal:3,done:!!x.abs.done}};
+  save();
+ }
+ function strengthDoneV247(d,k,plan){
+  const log=state.gymLog?.[k]||{};return activeGymEntriesV230(plan).filter(({ex})=>!gymItemMoveV141(k,'strength',plan.steps.indexOf(ex))?.active).filter(({ex})=>{const z=log[ex.name]||{},sets=gymSetsForSession(d,k,ex);return sets.every((_,i)=>z['p'+i]===true)}).length;
+ }
+ function strengthPanelV247(d,k,plan){
+  const log=state.gymLog[k]||{};
+  return `<div class="gym-v247-strength"><section class="card">${activeGymEntriesV230(plan).map(({ex,ei})=>{const z=log[ex.name]||{},sets=gymSetsForSession(d,k,ex),done=sets.every((_,i)=>z['p'+i]===true);return `<div class="exercise-card ${done?'completed':''}" data-gym-card="${ei}"><div class="exercise-title"><span class="theme-heart"></span><div style="flex:1"><b>${esc(ex.name)}</b><div class="muted">REST ${esc(ex.rest)}${ex.assistance?' • LOWER ASSISTANCE = PROGRESS':''}</div></div></div>${sets.map((st,i)=>`<div class="setrow"><b>SET ${i+1}</b><input class="setplan" type="checkbox" data-gym-set-planned="${ei}|${i}" ${z['p'+i]===true?'checked':''} aria-label="${esc(ex.name)} set ${i+1} complete"><label>${ex.assistance?'ASSIST':'WEIGHT'}<input data-gym-field="${esc(ex.name)}|w${i}" value="${esc(z['w'+i]??st[0]??'')}" inputmode="decimal" aria-label="${esc(ex.name)} set ${i+1} weight"></label><label>REPS<input type="number" min="0" step="1" data-gym-field="${esc(ex.name)}|r${i}" value="${esc(z['r'+i]??st[1]??'')}" aria-label="${esc(ex.name)} set ${i+1} reps"></label></div>`).join('')}</div>`}).join('')}</section></div>`;
+ }
+ function simpleCheckV247(kind,k){
+  const x=derivedGymFlowV247(k);
+  if(kind==='stretch')return `<div class="gym-v247-simple"><b>STRETCH</b><input type="checkbox" data-v247-stretch ${x.stretch?'checked':''} aria-label="Stretch complete"></div>`;
+  if(kind==='stair')return `<div class="gym-v247-simple"><div class="gym-v247-simple-fields one"><label>SPEED<input type="number" inputmode="decimal" min="0" step=".1" data-v247-stair-speed value="${esc(x.stair?.speed??'')}" placeholder="SPEED"></label></div><input type="checkbox" data-v247-stair-done ${x.stair?.done?'checked':''} aria-label="5-minute StairMaster complete"></div>`;
+  if(kind==='walk')return `<div class="gym-v247-simple"><div class="gym-v247-simple-fields"><label>INCLINE<input type="number" inputmode="decimal" min="0" step=".1" data-v247-walk-incline value="${esc(x.walk?.incline??'')}" placeholder="INCLINE"></label><label>SPEED<input type="number" inputmode="decimal" min="0" step=".1" data-v247-walk-speed value="${esc(x.walk?.speed??'')}" placeholder="SPEED"></label></div><input type="checkbox" data-v247-walk-done ${x.walk?.done?'checked':''} aria-label="30-minute treadmill complete"></div>`;
+  return `<div class="gym-v247-simple"><div class="gym-v247-simple-fields one"><label>SETS <span class="muted">GOAL 3</span><input type="number" inputmode="numeric" min="0" step="1" data-v247-abs-sets value="${esc(x.abs?.sets??'')}" placeholder="3"></label></div><input type="checkbox" data-v247-abs-done ${x.abs?.done?'checked':''} aria-label="Abs complete"></div>`;
+ }
+ function gymDropV247(title,content){return `<details class="gym-v247-section"><summary>${esc(title)}</summary><div class="gym-v247-section-body">${content}</div></details>`}
+ function gymFlowPageV247(d,k,plan){
+  const strengthDay=!!plan,x=derivedGymFlowV247(k),strengthDone=strengthDay?strengthDoneV247(d,k,plan):0,strengthTotal=strengthDay?activeGymEntriesV230(plan).length:0;
+  const done=(strengthDay&&x.stretch?1:0)+(strengthDay&&x.stair?.done?1:0)+strengthDone+(x.walk?.done?1:0)+(x.abs?.done?1:0),total=(strengthDay?2+strengthTotal:0)+2;
+  const sections=[];
+  if(strengthDay){sections.push(gymDropV247('STRETCH',simpleCheckV247('stretch',k)));sections.push(gymDropV247('STAIRMASTER • 5 MINUTES',simpleCheckV247('stair',k)));sections.push(gymDropV247('STRENGTH • '+plan.title,strengthPanelV247(d,k,plan)));}
+  sections.push(gymDropV247('TREADMILL • 30 MINUTES',simpleCheckV247('walk',k)));sections.push(gymDropV247('ABS • 3 SET GOAL',simpleCheckV247('abs',k)));
+  return hero('GYM',d)+`<details class="card workout-progress-card workout-progress-dropdown gym-v247-progress"><summary class="workout-progress-summary"><span><b>WORKOUT PROGRESS</b></span><span class="workout-progress-total">${done}/${total}<i aria-hidden="true"></i></span></summary><div class="workout-progress-content">${sections.join('')}</div></details><button class="tile gym-v247-body-link" data-sub="body"><b>BODY PROGRESS</b></button>`;
+ }
+
+ setStrengthPanel(strengthPanelV247);
+ setGym(function(){
+  if(state.sub==='body')return bodyV133();
+  const d=DAYS[state.day],k=selectedKey(),weekday=['Monday','Tuesday','Wednesday','Thursday','Friday'].includes(d),plan=GYM_PLAN[d],schedule=gymScheduleV94(),source=schedule.sources[k],moved=gymMovesOnV94(k);
+  if(!weekday)return hero('GYM',d)+`<section class="card"><h2>REST / RECOVERY DAY</h2></section><button class="tile gym-v247-body-link" data-sub="body"><b>BODY PROGRESS</b></button>`;
+  let html='';
+  if(plan&&source?.status==='skipped')html=hero('GYM',d)+`<section class="card gym-day-status"><span class="pill">SKIPPED</span><h2>${esc(plan.title)}</h2><button class="btn primary" data-gym-restore="${k}">RESTORE GYM DAY</button></section>`;
+  else if(plan&&source?.status==='moved')html=hero('GYM',d)+`<section class="card gym-day-status"><span class="pill">MOVED</span><h2>${esc(plan.title)}</h2><p>MOVED TO ${esc(dateLabelV94(source.targetDate).toUpperCase())}.</p><div class="app-actions"><button class="btn primary" data-gym-change-move="${k}">CHANGE MOVED DAY</button><button class="btn" data-gym-restore="${k}">RESTORE ORIGINAL DAY</button></div></section>`;
+  else html=gymFlowPageV247(d,k,plan||null);
+  if(moved.length)html+=`<section class="moved-workouts-wrap"><div class="moved-divider"><span>ADDED TO THIS DAY</span></div>${moved.map(movedWorkoutMarkupV94).join('')}</section>`;
+  if(plan&&(!source||source.status==='scheduled'||!source.status))html+=`<section class="card gym-day-actions"><h2>CHANGE THIS GYM DAY</h2><div class="gym-day-action-grid"><button class="btn" data-gym-skip="${k}">SKIP</button><button class="btn primary" data-gym-move="${k}">MOVE GYM DAY</button></div></section>`;
+  if((source?.status==='skipped'||source?.status==='moved')&&!html.includes('BODY PROGRESS'))html+=`<button class="tile gym-v247-body-link" data-sub="body"><b>BODY PROGRESS</b></button>`;
+  return html;
+ });
+
+ /* No final Save button: every real change produces the same durable receipt. */
+ document.addEventListener('input',e=>{
+  const t=e.target,k=selectedKey();let changed=false,x;
+  if(t.matches?.('[data-gym-field]'))changed=true;
+  else if(t.hasAttribute?.('data-v247-stair-speed')){x=editableGymFlowV247(k);x.stair.speed=t.value===''?'':Math.max(0,Number(t.value)||0);changed=true}
+  else if(t.hasAttribute?.('data-v247-walk-incline')){x=editableGymFlowV247(k);x.walk.incline=t.value===''?'':Math.max(0,Number(t.value)||0);changed=true}
+  else if(t.hasAttribute?.('data-v247-walk-speed')){x=editableGymFlowV247(k);x.walk.speed=t.value===''?'':Math.max(0,Number(t.value)||0);changed=true}
+  else if(t.hasAttribute?.('data-v247-abs-sets')){x=editableGymFlowV247(k);x.abs.sets=t.value===''?'':Math.max(0,Math.round(Number(t.value)||0));changed=true}
+  if(changed)queueMicrotask(()=>autosaveGymV247(k));
+ });
+ document.addEventListener('change',e=>{
+  const t=e.target,k=selectedKey();let x,changed=false;
+  if(t.matches?.('[data-gym-set-planned]'))changed=true;
+  else if(t.hasAttribute?.('data-v247-stretch')){x=editableGymFlowV247(k);x.stretch=!!t.checked;changed=true}
+  else if(t.hasAttribute?.('data-v247-stair-done')){x=editableGymFlowV247(k);x.stair.done=!!t.checked;changed=true}
+  else if(t.hasAttribute?.('data-v247-walk-done')){x=editableGymFlowV247(k);x.walk.done=!!t.checked;changed=true}
+  else if(t.hasAttribute?.('data-v247-abs-done')){x=editableGymFlowV247(k);x.abs.done=!!t.checked;if(t.checked&&x.abs.sets===''){x.abs.sets=3;const input=document.querySelector('[data-v247-abs-sets]');if(input)input.value='3'}changed=true}
+  if(changed)queueMicrotask(()=>autosaveGymV247(k));
+  const moved=t.closest?.('[data-moved-gym-set],[data-moved-gym-abs],[data-moved-gym-treadmill]');if(moved){const source=(moved.dataset.movedGymSet||moved.dataset.movedGymAbs||moved.dataset.movedGymTreadmill||'').split('|')[0],record=gymScheduleV94().moves[source];if(record){record.savedAt=new Date().toISOString();save()}}
+ });
+
+ /* Weight and the daily 10K goal now share one compact card. */
+ setHomeWeighIn(function(date){
+  let monday='';if(state.day===0){const t=document.createElement('template');t.innerHTML=measure();t.content.querySelectorAll('.hero,.back').forEach(e=>e.remove());monday=`<details class="home-inline-measurements"><summary>MONDAY MEASUREMENTS</summary>${t.innerHTML}</details>`}
+  return `<section class="card home-weigh-card home-checkin-v247"><h2>DAILY CHECK-IN</h2><div class="home-checkin-grid-v247"><div class="home-checkin-item-v247"><label for="weightInput">WEIGHT (LB)</label><input id="weightInput" type="number" inputmode="decimal" min="1" max="1500" step=".1" aria-label="Daily weight in pounds" placeholder="LB" value="${esc(state.weight[date]??'')}"><button class="btn primary home-weight-save-v247" type="button" data-save-weight>SAVE</button></div><div class="home-checkin-item-v247"><div class="home-steps-label">10,000 STEPS</div>${dailyHomeToggle('daily|'+date+'|steps10k','10,000 STEPS','HIT','NOT YET')}</div></div>${monday}</section>`;
+ });
+ document.addEventListener('input',e=>{if(e.target?.id!=='weightInput')return;const k=selectedKey(),raw=e.target.value;if(raw==='')delete state.weight[k];else{const n=Number(raw);if(Number.isFinite(n)&&n>0)state.weight[k]=Math.round(n*10)/10}save()});
+
+ const hasGymBeforeV247=getHasGym();
+ setHasGym(function(d){return !!state.gymSaved?.[d]&&(!!state.gymFlowV247?.[d]||hasGymBeforeV247(d)||!!state.gymSavedDetails?.[d]?.autoSaved)});
+ const gymReceiptTextBeforeV247=getGymReceipt();
+ setGymReceipt(function(d){
+  const base=gymReceiptTextBeforeV247(d).filter(x=>x!=='ORIGINAL WORKOUT SAVED'&&!/^Treadmill:/.test(x)&&!/^Run\/Walk:/.test(x)&&!/^Abs:/.test(x)),x=state.gymFlowV247?.[d];if(!x)return base;
+  if(x.stretch)base.push('Stretch: complete');
+  if(x.stair?.done||x.stair?.speed!=='')base.push(`StairMaster: 5 min${x.stair?.speed!==''?` • speed ${x.stair.speed}`:''}${x.stair?.done?' • complete':''}`);
+  if(x.walk?.done||x.walk?.incline!==''||x.walk?.speed!=='')base.push(`Treadmill: 30 min • incline ${x.walk?.incline===''?'—':x.walk.incline} • speed ${x.walk?.speed===''?'—':x.walk.speed}${x.walk?.done?' • complete':''}`);
+  if(x.abs?.done||x.abs?.sets!=='')base.push(`Abs: ${x.abs?.sets===''?'0':x.abs.sets}/3 sets${x.abs?.done?' • complete':''}`);
+  return base;
+ });
+ const historyDayLinesBeforeV247=getHistoryDayLines();
+ setHistoryDayLines(function(type,d){const lines=historyDayLinesBeforeV247(type,d);if((type==='complete'||type==='water'||type==='body')&&state.checks?.['daily|'+d+'|steps10k'])lines.push('10,000 steps: hit');return lines});
+
+ window.__EMMELLI_GYM_BUILD='V248-STAIRMASTER-LEG-CURL-POLISH';
+ render();
+})();
+</script>
 </body>
 </html>
