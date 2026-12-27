@@ -10044,6 +10044,191 @@ body.routine-edit-mode-v205 .v218-task>.routine-maintenance{display:flex!importa
 
   const status=state.routineStatus[key]||(state.routineStatus[key]={});
   if(key>=weeklyRoutineStart&&rd.weeklyRoutineRevision!==8)reviseWeeklyRoutine(rd,day,status);
+  if(key>='2026-12-27'&&!rd.departureWakeTimeUpdated){
+   const plannedWake={
+    Monday:'7:10 AM',Tuesday:'2:55 AM',Wednesday:'8:25 AM',
+    Thursday:'8:35 AM',Friday:'4:35 AM',Saturday:'3:05 AM',Sunday:'3:05 AM'
+   };
+   const wake=rd.tasks.find(task=>task.section==='MORNING ROUTINE'&&task.name.startsWith('WAKE UP AT •'));
+   if(wake)wake.name='WAKE UP AT • '+plannedWake[day];
+   rd.departureWakeTimeUpdated=true;
+  }
+  if(key>='2026-12-27'&&!rd.morningMediaUpdated){
+   const start=rd.tasks.find(task=>task.section==='MORNING ROUTINE'&&task.name==='MORNING START');
+   const previous=start?.subtasks.find(item=>item.name==='PLAY PODCAST / PLAY DOG DAYS ARE OVER / WORSHIP');
+   const workNews=rd.tasks.find(task=>task.section==='AT WORK'&&task.name==='WATCH CNN 10');
+   if(previous){
+    const media=[
+     {id:'morning_song',name:'PLAY DOG DAYS ARE OVER',done:false},
+     {id:'morning_worship',name:'PLAY A WORSHIP SONG',done:false},
+     {id:'morning_cnn10',name:'WATCH CNN 10',done:workNews?!!(status[workNews.id]??workNews.done):false},
+     {...previous,name:'LISTEN TO A PODCAST'}
+    ];
+    const remaining=start.subtasks.filter(item=>item!==previous);
+    const stretch=remaining.findIndex(item=>item.name==='STRETCH');
+    remaining.splice(stretch<0?remaining.length:stretch,0,...media);
+    start.subtasks=remaining;
+    if(workNews)rd.tasks=rd.tasks.filter(task=>task!==workNews);
+   }
+   rd.morningMediaUpdated=true;
+  }
+  if(key>='2026-12-27'&&!rd.morningMealsUpdated){
+   const meals=rd.tasks.find(task=>task.name==='MAKE TOMORROW’S LUNCH + DINNER');
+   const breakfast=rd.tasks.find(task=>task.section==='MORNING ROUTINE'&&task.name==='MAKE & EAT BREAKFAST');
+   if(meals&&breakfast){
+    meals.section=breakfast.section;
+    meals.duration=40;
+    const labels=[
+     'PACK TOMORROW’S LUNCHES FROM WEEKLY PREP • 5 MIN',
+     'COOK TOMORROW’S DINNER • 30 MIN',
+     'PORTION, PACK + REFRIGERATE TOMORROW’S MEALS • 5 MIN'
+    ];
+    meals.subtasks.slice(0,3).forEach((item,index)=>{item.name=labels[index]});
+    rd.tasks.splice(rd.tasks.indexOf(meals),1);
+    const morningEnd=rd.tasks.findIndex(task=>task.section===breakfast.section&&
+     /^(GET READY FOR GYM|ABS •|SHOWER & GET READY)/.test(task.name));
+    rd.tasks.splice(morningEnd<0?rd.tasks.indexOf(breakfast)+1:morningEnd,0,meals);
+   }
+   rd.morningMealsUpdated=true;
+  }
+  if(key>='2026-12-27'&&!rd.morningChoresUpdated){
+   const breakfast=rd.tasks.find(task=>task.section==='MORNING ROUTINE'&&task.name==='MAKE & EAT BREAKFAST');
+   const piano=rd.tasks.find(task=>task.name==='PIANO PRACTICE • 15 MIN');
+   const meals=rd.tasks.find(task=>task.name==='MAKE TOMORROW’S LUNCH + DINNER');
+   if(breakfast&&piano&&meals){
+    const clean=rd.tasks.find(task=>task.name==='HOUSE RESET')||{
+     id:'morning_quick_clean',name:'HOUSE RESET',done:false,
+     subtasks:['QUICK CLEAN SINK','COUNTERS','COUCH','TOILET'].map(name=>({
+      id:'s_'+slug(name),name,done:false
+     }))
+    };
+    clean.duration=15;
+    const sequence=[piano,meals,clean];
+    sequence.forEach(task=>{task.section=breakfast.section});
+    rd.tasks=rd.tasks.filter(task=>!sequence.includes(task));
+    rd.tasks.splice(rd.tasks.indexOf(breakfast)+1,0,...sequence);
+    rd.morningChoresUpdated=true;
+   }
+  }
+  if(key>='2026-12-27'&&!rd.morningFoldUpdated){
+   const fold=rd.tasks.find(task=>task.name==='FOLD LAUNDRY');
+   const clean=rd.tasks.find(task=>task.section==='MORNING ROUTINE'&&task.name==='HOUSE RESET');
+   if(fold&&clean){
+    fold.section=clean.section;
+    rd.tasks.splice(rd.tasks.indexOf(fold),1);
+    rd.tasks.splice(rd.tasks.indexOf(clean)+1,0,fold);
+    rd.morningFoldUpdated=true;
+   }
+  }
+  if(key>='2026-12-27'&&!rd.getReadyAndShiftUpdated){
+   const fold=rd.tasks.find(task=>task.section==='MORNING ROUTINE'&&task.name==='FOLD LAUNDRY');
+   const shower=rd.tasks.find(task=>task.section==='MORNING ROUTINE'&&task.name.startsWith('SHOWER & GET READY'));
+   if(fold&&shower){
+    shower.duration=20;
+    rd.tasks.splice(rd.tasks.indexOf(shower),1);
+    rd.tasks.splice(rd.tasks.indexOf(fold)+1,0,shower);
+   }
+   rd.tasks=rd.tasks.filter(task=>!(task.section==='DAY PLAN'&&task.name==='FINAL BAG CHECK'));
+   const shift=rd.tasks.find(task=>task.section==='AT WORK'&&task.name==='START OF SHIFT');
+   if(shift){
+    const steps=[
+     ['TAKE OUT PINK BAG',[]],
+     ['TAKE OUT HAND CREAM AND BRUSH',[]],
+     ['PLUG IN CHARGERS + AIRPODS AND PORTABLE CHARGERS',[2,3]],
+     ['PUT LUNCH AWAY',[4]],
+     ['FILL WATER',[5]],
+     ['READ SHIFT LOG',[6]]
+    ];
+    const previous=shift.subtasks;
+    shift.subtasks=steps.map(([name,prior])=>({
+     id:prior.length===1&&previous[prior[0]]?previous[prior[0]].id:'shift_'+slug(name),
+     name,
+     done:prior.length>0&&prior.every(index=>{
+      const item=previous[index];
+      return item&&!!(status[shift.id+'|'+item.id]??item.done);
+     })
+    }));
+   }
+   rd.getReadyAndShiftUpdated=true;
+  }
+  if(key>='2026-12-27'&&!rd.gymPrepDurationUpdated){
+   const prep=rd.tasks.find(task=>task.section==='MORNING ROUTINE'&&task.name==='GET READY FOR GYM');
+   if(prep)prep.duration=10;
+   rd.gymPrepDurationUpdated=true;
+  }
+  if(key>='2026-12-27'&&!rd.studyAndErrandsUpdated){
+   for(const task of rd.tasks){
+    if(/^STUDY •/.test(task.name))task.name='STUDY';
+    for(const item of task.subtasks||[])if(/^STUDY •/.test(item.name))item.name='STUDY';
+   }
+   if(day==='Monday'){
+    const pickup=rd.tasks.find(task=>task.name==='GROCERY + UNIFORM PICKUP');
+    if(pickup){
+     pickup.name='UNIFORM PICKUP';
+     pickup.duration=0;
+     rd.tasks.splice(rd.tasks.indexOf(pickup)+1,0,{
+      id:'monday_reptar_supplies',name:'REPTILE STORE • REPTAR SUPPLIES',
+      section:pickup.section,duration:0,done:false,subtasks:[]
+     });
+    }
+    rd.tasks=rd.tasks.filter(task=>task.name!=='PUT AWAY GROCERIES & PORTION MEAT');
+   }
+   if(day==='Tuesday'){
+    const drive=rd.tasks.find(task=>task.name==='DRIVE HOME FROM WORK');
+    if(drive)rd.tasks.splice(rd.tasks.indexOf(drive),0,{
+     id:'tuesday_grocery_shopping',name:'GROCERY SHOPPING',section:'AFTER WORK',
+     duration:0,done:false,subtasks:[]
+    });
+    const unpack=rd.tasks.find(task=>task.name==='UNPACK BAGS');
+    if(unpack)rd.tasks.splice(rd.tasks.indexOf(unpack)+1,0,{
+     id:'tuesday_grocery_prep',name:'PUT AWAY GROCERIES + WEEKLY LUNCH PREP',
+     section:'AFTER WORK',duration:0,done:false,
+     subtasks:['PUT AWAY GROCERIES','PORTION MEAT','PREP LUNCH BASES FOR THE WEEK'].map(name=>({
+      id:'s_'+slug(name),name,done:false
+     }))
+    });
+   }
+   rd.studyAndErrandsUpdated=true;
+  }
+  if(day==='Monday'&&key>='2026-12-27'){
+   const drop=rd.tasks.find(task=>task.name==='UNIFORM DROP-OFF');
+   const pickup=rd.tasks.find(task=>task.name==='UNIFORM PICKUP');
+   const reptar=rd.tasks.find(task=>task.name==='REPTILE STORE • REPTAR SUPPLIES');
+   if(drop)drop.duration=35;
+   if(pickup)pickup.duration=30;
+   if(reptar)reptar.duration=30;
+  }
+  if(key>='2026-12-27'&&!rd.tuesdayTravelAndThursdayCleanUpdated){
+   if(day==='Tuesday'){
+    const shopping=rd.tasks.find(task=>task.name==='GROCERY SHOPPING');
+    const home=rd.tasks.find(task=>task.name==='DRIVE HOME FROM WORK');
+    if(home)home.duration=25;
+    if(shopping){
+     const index=rd.tasks.indexOf(shopping);
+     rd.tasks.splice(index,0,{
+      id:'tuesday_drive_to_groceries',name:'DRIVE FROM WORK TO GROCERY STORE',
+      section:'AFTER WORK',duration:12,done:false,subtasks:[]
+     });
+     if(home)home.name='DRIVE HOME FROM GROCERY STORE';
+    }
+   }
+   if(day==='Thursday'){
+    const clean=rd.tasks.find(task=>task.section==='MORNING ROUTINE'&&task.name==='HOUSE RESET');
+    if(clean)clean.subtasks=clean.subtasks.filter(item=>item.name!=='SWEEP');
+   }
+   rd.tuesdayTravelAndThursdayCleanUpdated=true;
+  }
+  if(key>='2026-12-27'&&rd.morningAbsUpdated!==2){
+   const abs=rd.tasks.find(task=>task.name==='ABS • 3 SETS');
+   const shower=rd.tasks.find(task=>task.section==='MORNING ROUTINE'&&task.name.startsWith('SHOWER & GET READY'));
+   if(abs&&shower){
+    abs.duration=20;
+    abs.section=shower.section;
+    rd.tasks.splice(rd.tasks.indexOf(abs),1);
+    rd.tasks.splice(rd.tasks.indexOf(shower),0,abs);
+   }
+   rd.morningAbsUpdated=2;
+  }
   for(const task of rd.tasks){for(const sub of task.subtasks||[])if(Object.prototype.hasOwnProperty.call(status,task.id+'|'+sub.id))sub.done=!!status[task.id+'|'+sub.id];task.done=task.subtasks?.length?task.subtasks.every(s=>s.done):Object.prototype.hasOwnProperty.call(status,task.id)?!!status[task.id]:!!task.done;}
   state.routineDates[key]=rd;return rd;
  };
