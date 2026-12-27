@@ -10044,14 +10044,24 @@ body.routine-edit-mode-v205 .v218-task>.routine-maintenance{display:flex!importa
 
   const status=state.routineStatus[key]||(state.routineStatus[key]={});
   if(key>=weeklyRoutineStart&&rd.weeklyRoutineRevision!==8)reviseWeeklyRoutine(rd,day,status);
+  if(day==='Monday'&&key>='2026-12-27'){
+   const departure=rd.tasks.find(task=>task.name.startsWith('LEAVE FOR ERRANDS'));
+   if(departure)departure.name='LEAVE FOR ERRANDS';
+   const sleep=rd.tasks.find(task=>task.name==='GO TO SLEEP');
+   if(sleep)sleep.name='ASLEEP BY • 7:55 PM';
+  }
   if(key>='2026-12-27'&&!rd.departureWakeTimeUpdated){
    const plannedWake={
-    Monday:'7:10 AM',Tuesday:'2:55 AM',Wednesday:'8:25 AM',
+    Monday:'11:05 AM',Tuesday:'2:55 AM',Wednesday:'8:00 AM',
     Thursday:'8:35 AM',Friday:'4:35 AM',Saturday:'3:05 AM',Sunday:'3:05 AM'
    };
    const wake=rd.tasks.find(task=>task.section==='MORNING ROUTINE'&&task.name.startsWith('WAKE UP AT •'));
    if(wake)wake.name='WAKE UP AT • '+plannedWake[day];
    rd.departureWakeTimeUpdated=true;
+  }
+  if(day==='Monday'&&key>='2026-12-27'){
+   const wake=rd.tasks.find(task=>task.section==='MORNING ROUTINE'&&task.name.startsWith('WAKE UP AT •'));
+   if(wake)wake.name='WAKE UP AT • 11:05 AM';
   }
   if(key>='2026-12-27'&&!rd.morningMediaUpdated){
    const start=rd.tasks.find(task=>task.section==='MORNING ROUTINE'&&task.name==='MORNING START');
@@ -10193,10 +10203,51 @@ body.routine-edit-mode-v205 .v218-task>.routine-maintenance{display:flex!importa
   if(day==='Monday'&&key>='2026-12-27'){
    const drop=rd.tasks.find(task=>task.name==='UNIFORM DROP-OFF');
    const pickup=rd.tasks.find(task=>task.name==='UNIFORM PICKUP');
-   const reptar=rd.tasks.find(task=>task.name==='REPTILE STORE • REPTAR SUPPLIES');
-   if(drop)drop.duration=35;
-   if(pickup)pickup.duration=30;
-   if(reptar)reptar.duration=30;
+   const reptar=rd.tasks.find(task=>task.name.startsWith('REPTILE STORE • REPTAR SUPPLIES'));
+   rd.tasks=rd.tasks.filter(task=>task!==drop&&task!==pickup);
+   if(reptar){
+    reptar.duration=30;
+    reptar.name='REPTILE STORE • REPTAR SUPPLIES • OPENS 10:00 AM';
+   }
+  }
+  if(day==='Wednesday'&&key>='2026-12-27'){
+   const wake=rd.tasks.find(task=>task.name.startsWith('WAKE UP AT •'));
+   if(wake)wake.name='WAKE UP AT • 8:00 AM';
+   if(!rd.wednesdayCleanersUpdated){
+    const prep=rd.tasks.find(task=>task.name==='GET READY FOR GYM');
+    const leave=rd.tasks.find(task=>task.name.startsWith('LEAVE FOR WORK'));
+    if(prep&&leave){
+     rd.tasks.splice(rd.tasks.indexOf(prep),0,{
+      id:'wednesday_cleaners_drop',name:'UNIFORM DROP-OFF',section:prep.section,
+      duration:35,done:false,subtasks:[]
+     });
+     rd.tasks.splice(rd.tasks.indexOf(leave),0,{
+      id:'wednesday_cleaners_pickup',name:'UNIFORM PICKUP',section:leave.section,
+      duration:30,done:false,subtasks:[]
+     });
+     rd.wednesdayCleanersUpdated=true;
+    }
+   }
+   if(!rd.wednesdayDirectToWorkUpdated){
+    const drop=rd.tasks.find(task=>task.id==='wednesday_cleaners_drop');
+    const pickup=rd.tasks.find(task=>task.id==='wednesday_cleaners_pickup');
+    const leave=rd.tasks.find(task=>task.name.startsWith('LEAVE FOR WORK'));
+    const gym=rd.tasks.find(task=>task.name==='GYM'&&task.section==='MORNING ROUTINE');
+    if(wake&&drop&&pickup&&leave&&gym){
+     rd.tasks.splice(rd.tasks.indexOf(drop),1);
+     rd.tasks.splice(rd.tasks.indexOf(wake)+1,0,drop);
+     drop.name='UNIFORM DROP-OFF • 8:15 AM';
+     gym.duration=95;
+     rd.tasks.splice(rd.tasks.indexOf(leave),1);
+     pickup.name='LEAVE HOME FOR CLEANERS • 1:45 PM';
+     pickup.duration=15;
+     pickup.subtasks=[
+      {id:'arrive_cleaners',name:'ARRIVE AT CLEANERS • 2:00 PM',done:false},
+      {id:'pickup_then_work',name:'PICK UP UNIFORMS → DRIVE STRAIGHT TO WORK • SHIFT AT 3:00 PM',done:false}
+     ];
+     rd.wednesdayDirectToWorkUpdated=true;
+    }
+   }
   }
   if(key>='2026-12-27'&&!rd.tuesdayTravelAndThursdayCleanUpdated){
    if(day==='Tuesday'){
@@ -10217,6 +10268,21 @@ body.routine-edit-mode-v205 .v218-task>.routine-maintenance{display:flex!importa
     if(clean)clean.subtasks=clean.subtasks.filter(item=>item.name!=='SWEEP');
    }
    rd.tuesdayTravelAndThursdayCleanUpdated=true;
+  }
+  if(key>='2026-12-27'){
+   if(day==='Tuesday'){
+    const shopping=rd.tasks.find(task=>task.name==='GROCERY SHOPPING');
+    const prep=rd.tasks.find(task=>task.name==='PUT AWAY GROCERIES + WEEKLY LUNCH PREP');
+    if(shopping)shopping.duration=45;
+    if(prep)prep.duration=45;
+   }
+   const bedtimes={
+    Monday:'7:55 PM',Tuesday:'11:12 PM',Wednesday:'1:45 AM',
+    Thursday:'1:45 AM',Friday:'7:40 PM',Saturday:'8:53 PM',Sunday:'11:13 PM'
+   };
+   const sleep=rd.tasks.find(task=>task.section==='NIGHT ROUTINE'&&
+    /^(GO TO SLEEP|ASLEEP BY •)/.test(task.name));
+   if(sleep)sleep.name='ASLEEP BY • '+bedtimes[day];
   }
   if(key>='2026-12-27'&&rd.morningAbsUpdated!==2){
    const abs=rd.tasks.find(task=>task.name==='ABS • 3 SETS');
