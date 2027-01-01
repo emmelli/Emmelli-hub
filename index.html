@@ -10744,5 +10744,91 @@ body>nav.nav{background:#fff!important;border-top:1px solid var(--hub-border)!im
  background:var(--hub-rose)!important;border-color:var(--hub-rose)!important;
 }
 </style>
+<style id="hub-editorial-layout">
+body{background:#fff5f9!important}
+#app .hero{
+ padding:clamp(20px,5vw,42px)!important;text-align:left!important;
+ background:linear-gradient(125deg,#841742,#b43469 78%,#c64b7d)!important;
+ color:#fff!important;border:0!important;border-radius:24px!important;
+ box-shadow:0 14px 30px #84244924!important;
+}
+#app .hero h1{
+ color:#fff!important;font-size:clamp(26px,5vw,42px)!important;
+ line-height:1.1!important;letter-spacing:-.035em!important;margin:8px 0 12px!important;
+}
+#app .hero :is(.eyebrow,.muted,h2,.weekrange){color:#ffebf4!important}
+#app .hero .weeknav{margin-top:18px!important}
+#app .hero .weekbar{background:transparent!important;border:0!important;gap:4px!important}
+#app .hero :is([data-day],[data-week-shift]){
+ background:#ffffff1f!important;color:#fff!important;border:1px solid #ffffff50!important;
+ border-radius:10px!important;box-shadow:none!important;
+}
+#app .hero :is([data-day].on,[data-day].active,[data-day][aria-current=true]){
+ background:#fff!important;color:#841742!important;
+}
+#app .card{
+ padding:clamp(16px,3vw,24px)!important;border-radius:20px!important;
+ border:1px solid #eed6e2!important;box-shadow:0 3px 12px #7222480c!important;
+}
+#app .card h2{letter-spacing:-.02em!important}
+#app .v218-routine-group,#app .gym-v247-section{border-radius:18px!important}
+#app .v218-routine-group>summary,#app .gym-v247-section>summary{
+ background:#fbe4ef!important;border-inline-start:4px solid #b43469;
+}
+#app .history-option{
+ background:#fff!important;border:1px solid #edd1df!important;
+ border-radius:16px!important;box-shadow:0 3px 9px #7222480c!important;
+}
+body>nav.nav{
+ background:#fff!important;border-top:1px solid #eac9da!important;
+ box-shadow:0 -8px 26px #72224816!important;
+}
+#nav button{border-radius:13px!important;min-height:44px;color:#754059!important}
+#nav button:is(.active,.on,[aria-current=page],[aria-pressed=true]){
+ background:#a72e60!important;color:#fff!important;
+}
+@media(max-width:420px){
+ #app .hero{padding:18px 13px!important;border-radius:19px!important}
+ #app .wish-entry-grid>.card{padding:12px 9px!important}
+}
+</style>
+<style id="hub-usability-finish">
+/* Shared spacing for the four tabs and their nested screens. */
+#app.app{width:100%;max-width:900px;margin-inline:auto;padding-bottom:max(100px,calc(86px + env(safe-area-inset-bottom)))}
+#app .hero{margin-bottom:20px!important}
+#app .card{margin-bottom:14px}
+#app .card h2{line-height:1.2}
+#app :is(input,select,textarea){max-width:100%;box-sizing:border-box}
+#app :is(input,textarea)::placeholder{opacity:1;color:#765569}
+#app :is(button,a,summary,input,select,textarea):focus-visible,
+#nav button:focus-visible{outline:2px solid #a72e60!important;outline-offset:3px!important}
+#app .hero button:focus-visible{outline-color:#fff!important}
+#app .hero :is([data-day],[data-week-shift]){min-height:40px!important}
+#app .hero .weekbar{min-width:0}
+#app .hero [data-day]{min-width:0!important;padding-inline:2px!important}
+#nav button{min-height:48px}
+#app :is(.v218-task-simple,.v218-task-drop>summary){min-height:48px!important;overflow-wrap:anywhere}
+#app .v218-subrow{min-height:42px;overflow-wrap:anywhere}
+#app :is(.v218-task-simple,.v218-task-drop>summary):has(>input:checked){
+ background:#fce8f1!important;border-radius:11px;
+}
+#app :is(.v218-task-simple,.v218-task-drop>summary)>input{
+ flex-shrink:0;width:24px!important;height:24px!important;
+}
+#app .v218-routine-group>summary{min-height:52px;align-content:center}
+#app .home-fed-grid .tiamo-fed-row,#app .home-health-grid .tiamo-fed-row{
+ min-height:74px!important;border:1px solid #f0d9e4;border-radius:14px;
+ background:#fff9fc;
+}
+#app .history-option{min-height:78px}
+@media(max-width:480px){
+ #app .wish-entry-grid{grid-template-columns:minmax(0,1fr)!important}
+ #app .wish-entry-grid>.card{padding:16px!important}
+ #app .hero .weekrange{font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+</style>
 </body>
 </html>
