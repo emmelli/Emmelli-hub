@@ -10052,7 +10052,7 @@ body.routine-edit-mode-v205 .v218-task>.routine-maintenance{display:flex!importa
   }
   if(key>='2026-12-27'&&!rd.departureWakeTimeUpdated){
    const plannedWake={
-    Monday:'11:05 AM',Tuesday:'2:55 AM',Wednesday:'8:00 AM',
+    Monday:'11:05 AM',Tuesday:'2:55 AM',Wednesday:'7:40 AM',
     Thursday:'8:35 AM',Friday:'4:35 AM',Saturday:'3:05 AM',Sunday:'3:05 AM'
    };
    const wake=rd.tasks.find(task=>task.section==='MORNING ROUTINE'&&task.name.startsWith('WAKE UP AT •'));
@@ -10212,14 +10212,24 @@ body.routine-edit-mode-v205 .v218-task>.routine-maintenance{display:flex!importa
   }
   if(day==='Wednesday'&&key>='2026-12-27'){
    const wake=rd.tasks.find(task=>task.name.startsWith('WAKE UP AT •'));
-   if(wake)wake.name='WAKE UP AT • 8:00 AM';
+   if(wake)wake.name='WAKE UP AT • 7:40 AM';
+   const shiftStart=rd.tasks.find(task=>task.id==='wednesday_cleaners_drop');
+   if(shiftStart){
+    shiftStart.subtasks=[
+     {id:'leave_for_dropoff',name:'LEAVE HOME • 8:00 AM',done:false},
+     {id:'return_from_dropoff',name:'RETURN HOME • 8:35 AM',done:false}
+    ];
+   }
    if(!rd.wednesdayCleanersUpdated){
     const prep=rd.tasks.find(task=>task.name==='GET READY FOR GYM');
     const leave=rd.tasks.find(task=>task.name.startsWith('LEAVE FOR WORK'));
     if(prep&&leave){
      rd.tasks.splice(rd.tasks.indexOf(prep),0,{
       id:'wednesday_cleaners_drop',name:'UNIFORM DROP-OFF',section:prep.section,
-      duration:35,done:false,subtasks:[]
+      duration:35,done:false,subtasks:[
+       {id:'leave_for_dropoff',name:'LEAVE HOME • 8:00 AM',done:false},
+       {id:'return_from_dropoff',name:'RETURN HOME • 8:35 AM',done:false}
+      ]
      });
      rd.tasks.splice(rd.tasks.indexOf(leave),0,{
       id:'wednesday_cleaners_pickup',name:'UNIFORM PICKUP',section:leave.section,
@@ -10702,5 +10712,37 @@ body>nav.nav button,.navin button{font-size:11px!important;line-height:1.1!impor
  render();
 })();
 </script>
+<style id="hub-pink-white-finish">
+:root{
+ --hub-rose:#a72e60;
+ --hub-ink:#3f2533;
+ --hub-border:#efd7e2;
+ --hub-focus:#bd4376;
+ --hub-shadow:0 6px 22px rgba(106,40,70,.08);
+}
+body{background:linear-gradient(165deg,#fff 8%,#fff3f8 100%) fixed!important;color:var(--hub-ink)}
+#app .card,#app .tile,#app .v218-routine-group{
+ background:#fff!important;border-color:var(--hub-border)!important;
+ box-shadow:var(--hub-shadow);
+}
+#app .hero{background:linear-gradient(135deg,#fff,#fce5ef)!important;border-color:var(--hub-border)!important}
+#app .hero h1,#app .card h2{color:var(--hub-ink)}
+#app .v218-task,#app .gym-v247-section,#app .exercise-card{
+ border-color:var(--hub-border)!important;
+}
+#app .v218-routine-group>summary,#app .gym-v247-section>summary{background:#fff5f9!important;color:var(--hub-ink)}
+body>nav.nav{background:#fff!important;border-top:1px solid var(--hub-border)!important;box-shadow:0 -5px 22px rgba(106,40,70,.08)}
+#app .tiamo-fed-thumb{color:var(--hub-rose)!important;background:#fff!important}
+#app .tiamo-fed-switch:has(input:checked){background:#f7d7e6!important;border-color:#d27c9f!important}
+#app .tiamo-fed-switch:has(input:checked) .tiamo-fed-thumb{color:#fff!important;background:var(--hub-rose)!important}
+#app .tiamo-fed-switch:focus-within{outline:2px solid var(--hub-focus);outline-offset:3px}
+#app .waterbottle:has(input:checked) .bottleicon::after{
+ content:"♥"!important;display:grid!important;place-items:center!important;
+ color:#fff!important;background:var(--hub-rose)!important;
+}
+#app input[type="checkbox"]:not([role="switch"]):not([data-check^="water|"]):checked{
+ background:var(--hub-rose)!important;border-color:var(--hub-rose)!important;
+}
+</style>
 </body>
 </html>
