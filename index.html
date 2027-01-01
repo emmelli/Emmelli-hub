@@ -6591,17 +6591,17 @@ function wishRootMatureRestore(){
   const all=WISHCATS.flatMap(c=>(state.wish[c]||[]).map((x,i)=>({...x,c,i})));
   const items=WISHCATS.map(c=>({c,value:(state.wish[c]||[]).reduce((a,x)=>a+Math.max(0,Number(x.price)||0),0)}));
   const total=items.reduce((a,x)=>a+x.value,0);
-  return hero('WISH LIST','DREAM BOARD')+`<div class="wish-entry-grid">`+unplannedPanel()+
-  `<section class="card wish-add-card"><h2>ADD TO WISH LIST</h2><div class="formgrid wish-root-form">
+  return hero('WISH LIST')+`<div class="wish-dashboard">
+  <section class="card wish-categories"><div class="wish-heading"><h2>CATEGORIES</h2><div><small>WISH LIST TOTAL</small><b>${money(total)}</b></div></div><div class="grid">${WISHCATS.map(c=>`<button class="tile" data-wish="${c}"><b>${c}</b><span>${(state.wish[c]||[]).length} ITEMS • ${money(items.find(x=>x.c===c)?.value||0)}</span></button>`).join('')}</div></section>
+  <section class="card wish-add-card"><h2>ADD TO WISH LIST</h2><div class="formgrid wish-root-form">
     <label>TITLE<input id="wishRootItem" placeholder="WHAT DO YOU WANT?"></label>
     <label>PRICE<input id="wishRootPrice" type="number" min="0" step=".01" placeholder="0.00"></label>
     <label>CATEGORY<select id="wishRootCategory">${WISHCATS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></label>
     <label class="wide">LINK<input id="wishRootLink" type="url" placeholder="OPTIONAL LINK"></label>
-  </div><button class="btn primary wish-add-submit" data-wish-root-add>ADD ITEM</button></section></div>
-  <section class="card"><h2>CATEGORIES</h2><div class="grid">${WISHCATS.map(c=>`<button class="tile" data-wish="${c}"><b>${c}</b><span>${(state.wish[c]||[]).length} ITEMS • ${money(items.find(x=>x.c===c)?.value||0)}</span></button>`).join('')}</div></section>
+  </div><button class="btn primary wish-add-submit" data-wish-root-add>ADD ITEM</button></section>
   <section class="card"><h2>ALL WISH LIST ITEMS</h2>${all.map(x=>`<div class="checkrow ${x.done?'done-item':''}"><input type="checkbox" data-wish-done="${x.c}|${x.i}" ${x.done?'checked':''}><span style="flex:1">${safeLink(x.link)?`<a href="${esc(safeLink(x.link))}" target="_blank" rel="noopener noreferrer"><b>${esc(x.item)}</b></a>`:`<b>${esc(x.item)}</b>`}<small> • ${esc(x.c)}</small></span><b>${money(x.price)}</b><button class="btn" data-wish-edit="${x.c}|${x.i}">EDIT</button><button class="tinybtn" data-wish-del="${x.c}|${x.i}">×</button></div>`).join('')||'<p class="muted">NOTHING SAVED YET.</p>'}</section>
   <section class="card"><h2>WISH LIST MIX BY DOLLARS</h2>${donutData(items,x=>x.c,x=>x.value)}</section>
-  <section class="card soft"><div class="muted">WISH LIST TOTAL</div><div class="metric money">${money(total)}</div></section>`;
+  ${unplannedPanel()}</div>`;
 }
 const wishMatureSubRouter=wish;
 wish=function(){if(state.sub&&state.sub.startsWith('wish:'))return wishCat(state.sub.slice(5));return wishRootMatureRestore();};
@@ -10745,26 +10745,26 @@ body>nav.nav{background:#fff!important;border-top:1px solid var(--hub-border)!im
 }
 </style>
 <style id="hub-editorial-layout">
-body{background:#fff5f9!important}
+body{background:linear-gradient(180deg,#fcf0f6 0,#fffbfd 430px,#fff7fa 100%) fixed!important}
 #app .hero{
  padding:clamp(20px,5vw,42px)!important;text-align:left!important;
- background:linear-gradient(125deg,#841742,#b43469 78%,#c64b7d)!important;
- color:#fff!important;border:0!important;border-radius:24px!important;
- box-shadow:0 14px 30px #84244924!important;
+ background:linear-gradient(125deg,#fff 12%,#fce6f0 100%)!important;
+ color:#412636!important;border:1px solid #efd6e3!important;border-radius:24px!important;
+ box-shadow:0 8px 24px #8424490d!important;
 }
 #app .hero h1{
- color:#fff!important;font-size:clamp(26px,5vw,42px)!important;
+ color:#492237!important;font-size:clamp(26px,5vw,42px)!important;
  line-height:1.1!important;letter-spacing:-.035em!important;margin:8px 0 12px!important;
 }
-#app .hero :is(.eyebrow,.muted,h2,.weekrange){color:#ffebf4!important}
+#app .hero :is(.eyebrow,.muted,h2,.weekrange){color:#75445e!important}
 #app .hero .weeknav{margin-top:18px!important}
 #app .hero .weekbar{background:transparent!important;border:0!important;gap:4px!important}
 #app .hero :is([data-day],[data-week-shift]){
- background:#ffffff1f!important;color:#fff!important;border:1px solid #ffffff50!important;
+ background:#fff!important;color:#61364d!important;border:1px solid #eed4e0!important;
  border-radius:10px!important;box-shadow:none!important;
 }
 #app .hero :is([data-day].on,[data-day].active,[data-day][aria-current=true]){
- background:#fff!important;color:#841742!important;
+ background:#a72e60!important;color:#fff!important;border-color:#a72e60!important;
 }
 #app .card{
  padding:clamp(16px,3vw,24px)!important;border-radius:20px!important;
@@ -10773,7 +10773,7 @@ body{background:#fff5f9!important}
 #app .card h2{letter-spacing:-.02em!important}
 #app .v218-routine-group,#app .gym-v247-section{border-radius:18px!important}
 #app .v218-routine-group>summary,#app .gym-v247-section>summary{
- background:#fbe4ef!important;border-inline-start:4px solid #b43469;
+ background:#fdf3f8!important;border-inline-start:3px solid #d992b1;
 }
 #app .history-option{
  background:#fff!important;border:1px solid #edd1df!important;
@@ -10802,7 +10802,7 @@ body>nav.nav{
 #app :is(input,textarea)::placeholder{opacity:1;color:#765569}
 #app :is(button,a,summary,input,select,textarea):focus-visible,
 #nav button:focus-visible{outline:2px solid #a72e60!important;outline-offset:3px!important}
-#app .hero button:focus-visible{outline-color:#fff!important}
+#app .hero button:focus-visible{outline-color:#a72e60!important}
 #app .hero :is([data-day],[data-week-shift]){min-height:40px!important}
 #app .hero .weekbar{min-width:0}
 #app .hero [data-day]{min-width:0!important;padding-inline:2px!important}
@@ -10828,6 +10828,30 @@ body>nav.nav{
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+</style>
+<style id="hub-detail-layout">
+#app .wish-dashboard{display:grid;gap:14px}
+#app .wish-dashboard>.card{margin:0!important;min-width:0}
+#app .wish-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+#app .wish-heading h2{margin:0}
+#app .wish-heading>div{display:grid;gap:5px;text-align:right;color:#841742}
+#app .wish-categories .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
+#app .wish-categories .tile{min-height:72px;padding:12px!important;background:#fff5fa!important;box-shadow:none}
+#app .wish-root-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#app .wish-root-form>label{display:grid;gap:5px;min-width:0}
+#app .wish-root-form :is(input,select),#app .unplanned-card :is(input,select){min-height:44px;font-size:16px;width:100%;min-width:0}
+#app .wish-dashboard .btn,#app .wish-dashboard .tinybtn,#app [data-wish-del],#app [data-wish-edit]{min-height:44px;min-width:44px}
+#app .checkrow:has([data-wish-done]){display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:8px}
+#app .checkrow:has([data-wish-done])>span{overflow-wrap:anywhere}
+#app .back button,#app button[data-back]{min-height:44px}
+#app .history-week-day,#app .faith-unified-card,.gym-v247-section-body{overflow-wrap:anywhere}
+@media(max-width:520px){
+ #app .wish-root-form,#app .unplanned-card .unplanned-form{grid-template-columns:minmax(0,1fr)!important}
+ #app .unplanned-card .unplanned-form>*{grid-column:1!important;min-width:0}
+ #app .checkrow:has([data-wish-done]){grid-template-columns:auto minmax(0,1fr) auto}
+ #app .checkrow:has([data-wish-done])>[data-wish-edit]{grid-column:2;justify-self:start}
+ #app .checkrow:has([data-wish-done])>[data-wish-del]{grid-column:3;justify-self:end}
 }
 </style>
 </body>
