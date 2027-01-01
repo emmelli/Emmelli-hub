@@ -10714,7 +10714,9 @@ body>nav.nav button,.navin button{font-size:11px!important;line-height:1.1!impor
 </script>
 <style id="hub-pink-white-finish">
 :root{
- --hub-rose:#a72e60;
+ --hub-rose:#9b416b;
+ --hub-selected:#f7cee1;
+ --hub-selected-edge:#e6aeca;
  --hub-ink:#3f2533;
  --hub-border:#efd7e2;
  --hub-focus:#bd4376;
@@ -10734,15 +10736,16 @@ body{background:linear-gradient(165deg,#fff 8%,#fff3f8 100%) fixed!important;col
 body>nav.nav{background:#fff!important;border-top:1px solid var(--hub-border)!important;box-shadow:0 -5px 22px rgba(106,40,70,.08)}
 #app .tiamo-fed-thumb{color:var(--hub-rose)!important;background:#fff!important}
 #app .tiamo-fed-switch:has(input:checked){background:#f7d7e6!important;border-color:#d27c9f!important}
-#app .tiamo-fed-switch:has(input:checked) .tiamo-fed-thumb{color:#fff!important;background:var(--hub-rose)!important}
+#app .tiamo-fed-switch:has(input:checked) .tiamo-fed-thumb{color:var(--hub-rose)!important;background:var(--hub-selected)!important}
 #app .tiamo-fed-switch:focus-within{outline:2px solid var(--hub-focus);outline-offset:3px}
 #app .waterbottle:has(input:checked) .bottleicon::after{
  content:"♥"!important;display:grid!important;place-items:center!important;
- color:#fff!important;background:var(--hub-rose)!important;
+ color:var(--hub-rose)!important;background:var(--hub-selected)!important;
 }
 #app input[type="checkbox"]:not([role="switch"]):not([data-check^="water|"]):checked{
- background:var(--hub-rose)!important;border-color:var(--hub-rose)!important;
+ background:var(--hub-selected)!important;border-color:var(--hub-selected-edge)!important;
 }
+#app input[type="checkbox"]:not([role="switch"]):not([data-check^="water|"]):checked::after{color:var(--hub-rose)!important}
 </style>
 <style id="hub-editorial-layout">
 body{background:linear-gradient(180deg,#fcf0f6 0,#fffbfd 430px,#fff7fa 100%) fixed!important}
@@ -10764,7 +10767,8 @@ body{background:linear-gradient(180deg,#fcf0f6 0,#fffbfd 430px,#fff7fa 100%) fix
  border-radius:10px!important;box-shadow:none!important;
 }
 #app .hero :is([data-day].on,[data-day].active,[data-day][aria-current=true]){
- background:#a72e60!important;color:#fff!important;border-color:#a72e60!important;
+ background:var(--hub-selected)!important;color:#653047!important;border-color:var(--hub-selected-edge)!important;
+ box-shadow:inset 0 -2px 0 #db96b65c!important;
 }
 #app .card{
  padding:clamp(16px,3vw,24px)!important;border-radius:20px!important;
@@ -10785,8 +10789,11 @@ body>nav.nav{
 }
 #nav button{border-radius:13px!important;min-height:44px;color:#754059!important}
 #nav button:is(.active,.on,[aria-current=page],[aria-pressed=true]){
- background:#a72e60!important;color:#fff!important;
+ background:var(--hub-selected)!important;color:#653047!important;
+ box-shadow:inset 0 -2px 0 #db96b65c!important;
 }
+#app .btn.primary{background:#f9d8e7!important;color:#653047!important;border-color:#ebbcd2!important}
+#app :is(button,.tile):active{box-shadow:inset 0 0 0 2px #cb799e60!important;filter:brightness(.96)}
 @media(max-width:420px){
  #app .hero{padding:18px 13px!important;border-radius:19px!important}
  #app .wish-entry-grid>.card{padding:12px 9px!important}
